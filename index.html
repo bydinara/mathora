@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mathora — From Real Problems to Mathematical Models</title>
+  <meta name="description" content="Mathora transforms real-world problems written in natural language into mathematical models, equations, interactive graphs, and comparable scenarios." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Crisp Mathematical Notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
+  <!-- Chart.js + Hammer.js + Zoom Plugin -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Mobile Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <a href="#home" class="brand" data-nav="home">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="11" fill="url(#mintGrad)" />
+              <path d="M7 24C10.5 24 12.5 11 18 11C23.5 11 25.5 24 29 24" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M7 27H29" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="18" cy="11" r="2.6" fill="#FFFFFF" />
+              <defs>
+                <linearGradient id="mintGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#58C98B" />
+                  <stop offset="1" stop-color="#1E8A52" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Mathora</span>
+            <span class="brand-tag" data-i18n="brand.shortTag">Matematik modellashtirish</span>
+          </div>
+        </a>
+        <button class="icon-btn mobile-close-btn" id="mobileCloseBtn" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-nav="home">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
+          </span>
+          <span data-i18n="nav.home">Bosh sahifa</span>
+        </button>
+
+        <button class="nav-item" data-nav="problem">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16"/><path d="M6 15l4-5 4 3 4-7"/><circle cx="6" cy="15" r="1.5"/><circle cx="18" cy="6" r="1.5"/></svg>
+          </span>
+          <span data-i18n="nav.problem">Muammodan modelga</span>
+        </button>
+
+        <button class="nav-item" data-nav="saved">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <span data-i18n="nav.saved">Mening modellarim</span>
+          <span class="nav-badge" id="savedCountBadge">0</span>
+        </button>
+
+        <button class="nav-item" data-nav="explorer">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+          </span>
+          <span data-i18n="nav.explorer">Model tadqiqotchisi</span>
+        </button>
+
+        <button class="nav-item" data-nav="compare">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg>
+          </span>
+          <span data-i18n="nav.compare">Modellarni solishtirish</span>
+        </button>
+
+        <button class="nav-item" data-nav="about">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </span>
+          <span data-i18n="nav.about">Mathora haqida</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="profile-chip" id="openProfileBtn" type="button">
+          <div class="profile-avatar" id="profileAvatar">M</div>
+          <div class="profile-meta">
+            <span class="profile-name" id="profileNameDisplay" data-i18n="profile.guest">Mehmon foydalanuvchi</span>
+            <span class="profile-field" id="profileFieldDisplay" data-i18n="profile.addHint">Profilni sozlash</span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-title-group">
+            <span class="topbar-eyebrow" id="topbarModeBadge">
+              <span class="status-dot"></span>
+              <span id="modeStatusText" data-i18n="mode.localShort">Mahalliy demo rejimi</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="pill-btn" id="openApiSettingsBtn" type="button" title="API Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M12 2a4 4 0 0 1 4 4v2h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V6a4 4 0 0 1 4-4z"/><circle cx="12" cy="14" r="1.5"/></svg>
+            <span data-i18n="topbar.apiBtn">AI / API</span>
+          </button>
+
+          <div class="lang-toggle" role="group" aria-label="Language switcher">
+            <button class="lang-btn active" data-lang="uz" type="button">UZ</button>
+            <button class="lang-btn" data-lang="en" type="button">EN</button>
+          </div>
+
+          <button class="icon-btn theme-toggle" id="themeToggleBtn" type="button" aria-label="Toggle dark mode" title="Theme">
+            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- 1. HOME VIEW -->
+        <section class="view active" id="view-home" aria-labelledby="homeHeroTitle">
+          <div class="hero-card">
+            <div class="hero-math-bg" aria-hidden="true">
+              <span class="float-math fm-1">y = ae<sup>bt</sup></span>
+              <span class="float-math fm-2">dy/dt = ry(1 − y/K)</span>
+              <span class="float-math fm-3">T(t) = T<sub>∞</sub> + (T<sub>0</sub> − T<sub>∞</sub>)e<sup>−kt</sup></span>
+              <svg class="hero-wave" viewBox="0 0 600 180" fill="none">
+                <path d="M0 140 C 120 130, 180 40, 310 70 C 430 98, 490 25, 600 35" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6" opacity="0.28"/>
+                <path d="M0 160 C 130 155, 220 90, 350 92 C 470 94, 520 50, 600 45" stroke="currentColor" stroke-width="2.5" opacity="0.45"/>
+              </svg>
+            </div>
+            <div class="hero-content">
+              <div class="eyebrow-pill" data-i18n="home.badge">Fresh Scientific Modeling Workspace</div>
+              <h1 id="homeHeroTitle" class="hero-title">
+                Mathora
+                <span class="hero-tagline" data-i18n="home.tagline">Real muammolardan matematik modellargacha</span>
+              </h1>
+              <p class="hero-subtitle" data-i18n="home.subtitle">
+                Tabiiy tilda yozilgan hayotiy muammolarni tahlil qiling, matematik tenglamalarga aylantiring, interaktiv grafiklar bilan tajriba o‘tkazing va turli ssenariylarni ilmiy asosda solishtiring.
+              </p>
+              <div class="hero-cta-row">
+                <button class="btn btn-primary btn-lg" data-nav="problem" type="button">
+                  <span data-i18n="home.startBtn">Modellashtirishni boshlash</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+                <button class="btn btn-soft btn-lg" data-nav="explorer" type="button" data-i18n="home.exploreBtn">
+                  Model tadqiqotchisi
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <article class="card feature-card">
+              <div class="feature-icon">1</div>
+              <h3 data-i18n="home.step1Title">Muammoni tuzilmaviy tahlil qilish</h3>
+              <p data-i18n="home.step1Desc">Erkin va bog‘liq o‘zgaruvchilar, ma’lum va noma’lum parametrlar, cheklovlar hamda modeling farazlarini aniq ajratib ko‘rsatadi.</p>
+            </article>
+            <article class="card feature-card">
+              <div class="feature-icon">2</div>
+              <h3 data-i18n="home.step2Title">Bir nechta mos modellar</h3>
+              <p data-i18n="home.step2Desc">Bitta muammoga mos keladigan chiziqli, eksponensial, logistik, kvadratik yoki trigonometrik modellarni sabablari bilan taklif etadi.</p>
+            </article>
+            <article class="card feature-card">
+              <div class="feature-icon">3</div>
+              <h3 data-i18n="home.step3Title">Interaktiv grafik va tushunish</h3>
+              <p data-i18n="home.step3Desc">Parametrlarni slayderlar bilan o‘zgartiring, egri chiziqlar qanday siljishini real vaqt rejimida kuzating va formulalarni tushuning.</p>
+            </article>
+            <article class="card feature-card">
+              <div class="feature-icon">4</div>
+              <h3 data-i18n="home.step4Title">Ssenariylarni solishtirish</h3>
+              <p data-i18n="home.step4Desc">Bir nechta model yoki parametr to‘plamlarini bitta grafikda ustma-ust solishtiring va ularning cheklovlarini baholang.</p>
+            </article>
+          </div>
+
+          <div class="card home-methods-card">
+            <div class="section-header-inline">
+              <div>
+                <h2 data-i18n="home.methodsTitle">Qo‘llab-quvvatlanadigan matematik usullar</h2>
+                <p class="muted" data-i18n="home.methodsSub">Har bir muammo o‘z tabiatiga mos keladigan matematik yondashuv bilan yechiladi.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" data-nav="about" type="button" data-i18n="home.learnMore">Batafsil</button>
+            </div>
+            <div class="chip-grid" id="homeMethodsChips"></div>
+          </div>
+        </section>
+
+        <!-- 2. PROBLEM TO MODEL VIEW -->
+        <section class="view" id="view-problem" aria-labelledby="problemTitle">
+          <div class="view-header">
+            <div>
+              <h1 id="problemTitle" data-i18n="problem.title">Muammodan modelga</h1>
+              <p class="muted" data-i18n="problem.subtitle">O‘z hayotiy muammoingizni tabiiy tilda yozing. Mathora uning matematik tuzilishini tahlil qiladi, yetishmayotgan ma’lumotlarni so‘raydi va mos modellar yaratadi.</p>
+            </div>
+          </div>
+
+          <!-- Input Card -->
+          <div class="card problem-input-card">
+            <div class="notice-banner" id="modeNoticeBanner">
+              <span class="notice-dot"></span>
+              <div class="notice-text" data-i18n="problem.localNotice">
+                <strong>Mahalliy demo rejimi faol:</strong> Tashqi AI API kaliti sozlanmagan. Tahlil brauzer ichidagi real matematik tahlil dvigateli yordamida bajariladi va hech qanday soxta API so‘rovi yuborilmaydi.
+              </div>
+            </div>
+
+            <label for="problemInput" class="field-label" data-i18n="problem.label">Muammo tavsifi</label>
+            <textarea
+              id="problemInput"
+              class="problem-textarea"
+              rows="4"
+              data-i18n-placeholder="problem.placeholder"
+              placeholder="Masalan: Issiq suv harorati vaqt o‘tishi bilan qanday o‘zgarishini tushunmoqchiman..."
+            ></textarea>
+
+            <div class="input-actions-row">
+              <div class="btn-group">
+                <button class="btn btn-primary" id="analyzeBtn" type="button">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                  <span data-i18n="problem.analyzeBtn">Muammoni tahlil qilish</span>
+                </button>
+                <button class="btn btn-ghost" id="clearProblemBtn" type="button" data-i18n="problem.clearBtn">Tozalash</button>
+              </div>
+              <span class="char-hint muted" id="problemHint" data-i18n="problem.hint">Ma’lumotlar o‘ylab topilmaydi — yetishmayotgan qiymatlar sizdan so‘raladi.</span>
+            </div>
+
+            <div class="examples-bar">
+              <span class="examples-label" data-i18n="problem.examplesLabel">Ixtiyoriy misollar:</span>
+              <div class="examples-chips" id="exampleChipsContainer"></div>
+            </div>
+
+            <div class="inline-error" id="problemError" role="alert" hidden></div>
+          </div>
+
+          <!-- Analysis Results Container -->
+          <div id="analysisSection" class="stack-lg" hidden>
+            <div class="card">
+              <div class="section-header-inline">
+                <div>
+                  <span class="step-pill" data-i18n="analysis.step">1-qadam</span>
+                  <h2 data-i18n="analysis.title">Muammo tahlili</h2>
+                </div>
+                <span class="category-badge" id="analysisCategoryBadge">—</span>
+              </div>
+
+              <div class="analysis-grid" id="analysisGrid"></div>
+
+              <div class="analysis-lists-grid">
+                <div class="sub-panel">
+                  <h4 data-i18n="analysis.assumptions">Zarur farazlar</h4>
+                  <ul id="analysisAssumptionsList" class="clean-list"></ul>
+                </div>
+                <div class="sub-panel">
+                  <h4 data-i18n="analysis.approaches">Potensial matematik yondashuvlar</h4>
+                  <ul id="analysisApproachesList" class="clean-list"></ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Missing Info / Parameter Confirmation Card -->
+            <div class="card" id="missingInfoCard">
+              <div class="section-header-inline">
+                <div>
+                  <span class="step-pill" data-i18n="missing.step">2-qadam</span>
+                  <h2 data-i18n="missing.title">Kirish ma’lumotlarini tasdiqlash</h2>
+                  <p class="muted" data-i18n="missing.subtitle">Haqiqiy ma’lumotlaringizni kiriting. Quyida foydalanuvchi kiritgan, ko‘rgazmali va noma’lum qiymatlar aniq ajratilgan.</p>
+                </div>
+              </div>
+
+              <div class="legend-pills">
+                <span class="val-badge badge-user" data-i18n="badge.user">Foydalanuvchi qiymati</span>
+                <span class="val-badge badge-illustrative" data-i18n="badge.illustrative">Ko‘rgazmali qiymat</span>
+                <span class="val-badge badge-unknown" data-i18n="badge.unknown">Noma’lum qiymat</span>
+              </div>
+
+              <div class="param-inputs-grid" id="missingParamInputs"></div>
+
+              <div class="input-actions-row">
+                <div class="btn-group">
+                  <button class="btn btn-primary" id="generateModelsBtn" type="button" data-i18n="missing.generateBtn">Modellarni yaratish</button>
+                  <button class="btn btn-soft" id="fillIllustrativeBtn" type="button" data-i18n="missing.illustrativeBtn">Ko‘rgazmali qiymatlardan foydalanish</button>
+                </div>
+              </div>
+              <div class="inline-error" id="missingError" role="alert" hidden></div>
+            </div>
+          </div>
+
+          <!-- Generated Models Section -->
+          <div id="modelsSection" class="stack-lg" hidden>
+            <div class="section-header-inline">
+              <div>
+                <span class="step-pill" data-i18n="models.step">3-qadam</span>
+                <h2 data-i18n="models.title">Taklif etilgan matematik modellar</h2>
+                <p class="muted" id="modelsCountNote"></p>
+              </div>
+            </div>
+
+            <div class="models-grid" id="modelsCardsContainer"></div>
+
+            <!-- Understanding the Model -->
+            <div class="card understanding-card" id="understandingCard">
+              <h3 data-i18n="understanding.title">Modelni tushunish</h3>
+              <p id="understandingLead" class="understanding-lead"></p>
+              <div id="understandingSteps" class="understanding-steps"></div>
+            </div>
+
+            <!-- Interactive Graph Panel -->
+            <div class="card graph-card">
+              <div class="section-header-inline">
+                <div>
+                  <span class="step-pill" data-i18n="graph.step">4-qadam</span>
+                  <h2 data-i18n="graph.title">Interaktiv grafik</h2>
+                  <p class="muted" data-i18n="graph.subtitle">Sichqoncha g‘ildiragi bilan kattalashtiring, sudrab suring yoki parametrlarni o‘zgartirib natijani darhol ko‘ring.</p>
+                </div>
+                <div class="btn-group">
+                  <button class="btn btn-outline btn-sm" id="resetProblemZoomBtn" type="button" data-i18n="graph.resetZoom">Masshtabni tiklash</button>
+                  <button class="btn btn-soft btn-sm" id="sendToCompareBtn" type="button" data-i18n="graph.compareAll">Taqqoslashga o‘tkazish</button>
+                </div>
+              </div>
+
+              <div class="model-overlay-toggles" id="problemOverlayToggles"></div>
+
+              <div class="chart-wrap">
+                <canvas id="problemChart"></canvas>
+              </div>
+
+              <div class="live-controls-box">
+                <div class="live-controls-header">
+                  <h4 id="activeGraphModelTitle" data-i18n="graph.controlsTitle">Faol model parametrlari</h4>
+                  <button class="btn btn-outline btn-sm" id="saveActiveModelBtn" type="button" data-i18n="actions.saveModel">Modelni saqlash</button>
+                </div>
+                <div class="sliders-grid" id="problemSlidersGrid"></div>
+              </div>
+
+              <div class="disclaimer-note" data-i18n="disclaimer.prediction">
+                Matematik modellar soddalashtirilgan farazlarga tayanadi. Grafikdagi egri chiziqlar real dunyo kafolati emas, balki berilgan parametrlar asosidagi nazariy bashoratdir.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. MY MODELS VIEW -->
+        <section class="view" id="view-saved" aria-labelledby="savedTitle">
+          <div class="view-header">
+            <div>
+              <h1 id="savedTitle" data-i18n="saved.title">Mening modellarim</h1>
+              <p class="muted" data-i18n="saved.subtitle">Saqlangan modellaringiz faqat brauzeringizdagi localStorage xotirasida saqlanadi — ro‘yxatdan o‘tish talab qilinmaydi.</p>
+            </div>
+          </div>
+          <div id="savedModelsContainer" class="saved-grid"></div>
+        </section>
+
+        <!-- 4. MODEL EXPLORER VIEW -->
+        <section class="view" id="view-explorer" aria-labelledby="explorerTitle">
+          <div class="view-header">
+            <div>
+              <h1 id="explorerTitle" data-i18n="explorer.title">Model tadqiqotchisi</h1>
+              <p class="muted" data-i18n="explorer.subtitle">Matematik model oilasini tanlang yoki o‘z tenglamangizni kiriting. Parametrlarni o‘zgartirib, grafik va talqinni real vaqtda kuzating.</p>
+            </div>
+            <div class="mode-tabs" role="tablist">
+              <button class="tab-btn active" data-explorer-tab="family" role="tab" type="button" data-i18n="explorer.tabFamily">Model oilalari</button>
+              <button class="tab-btn" data-explorer-tab="custom" role="tab" type="button" data-i18n="explorer.tabCustom">Erkin tenglama</button>
+            </div>
+          </div>
+
+          <div class="explorer-layout">
+            <!-- Left Controls -->
+            <div class="card explorer-controls">
+              <div id="explorerFamilyPanel">
+                <label for="explorerFamilySelect" class="field-label" data-i18n="explorer.selectModel">Model turi</label>
+                <select id="explorerFamilySelect" class="select-input"></select>
+
+                <div class="formula-box">
+                  <span class="formula-label" data-i18n="explorer.symbolicFormula">Umumiy formula</span>
+                  <div class="formula-render" id="explorerSymbolicFormula"></div>
+                </div>
+
+                <div class="formula-box formula-box-alt">
+                  <span class="formula-label" data-i18n="explorer.liveFormula">Joriy qiymatlar bilan</span>
+                  <div class="formula-render" id="explorerLiveFormula"></div>
+                </div>
+
+                <div class="domain-row">
+                  <div>
+                    <label for="expXMin" class="field-label-sm">x min</label>
+                    <input type="number" id="expXMin" class="num-input" value="0" step="1" />
+                  </div>
+                  <div>
+                    <label for="expXMax" class="field-label-sm">x max</label>
+                    <input type="number" id="expXMax" class="num-input" value="10" step="1" />
+                  </div>
+                </div>
+
+                <div class="stack-sm" id="explorerSlidersContainer"></div>
+
+                <div class="btn-group mt-md">
+                  <button class="btn btn-primary btn-sm" id="saveExplorerModelBtn" type="button" data-i18n="actions.saveModel">Modelni saqlash</button>
+                  <button class="btn btn-outline btn-sm" id="addExplorerToCompareBtn" type="button" data-i18n="actions.addToCompare">Taqqoslashga qo‘shish</button>
+                </div>
+              </div>
+
+              <div id="explorerCustomPanel" hidden>
+                <label for="customExprInput" class="field-label" data-i18n="explorer.customLabel">f(x) tenglama</label>
+                <input type="text" id="customExprInput" class="text-input mono" value="2*sin(x) + 0.15*x^2" placeholder="sin(x), x^2 - 4, exp(-0.3*x)" />
+                <p class="field-hint muted" data-i18n="explorer.customHint">Qo‘llab-quvvatlanadi: +, -, *, /, ^, sin, cos, tan, exp, ln, log, sqrt, abs, pi, e.</p>
+
+                <div class="domain-row">
+                  <div>
+                    <label for="customXMin" class="field-label-sm">x min</label>
+                    <input type="number" id="customXMin" class="num-input" value="-10" step="1" />
+                  </div>
+                  <div>
+                    <label for="customXMax" class="field-label-sm">x max</label>
+                    <input type="number" id="customXMax" class="num-input" value="10" step="1" />
+                  </div>
+                </div>
+
+                <button class="btn btn-primary mt-md" id="plotCustomBtn" type="button" data-i18n="explorer.plotBtn">Grafikni chizish</button>
+                <div class="inline-error" id="customExprError" role="alert" hidden></div>
+              </div>
+            </div>
+
+            <!-- Right Chart + Live Explanation -->
+            <div class="stack-md">
+              <div class="card">
+                <div class="section-header-inline">
+                  <h3 id="explorerChartTitle">—</h3>
+                  <button class="btn btn-outline btn-sm" id="resetExplorerZoomBtn" type="button" data-i18n="graph.resetZoom">Masshtabni tiklash</button>
+                </div>
+                <div class="chart-wrap chart-wrap-lg">
+                  <canvas id="explorerChart"></canvas>
+                </div>
+              </div>
+
+              <div class="card impact-card">
+                <h4 data-i18n="explorer.effectTitle">Parametr o‘zgarishining ta’siri</h4>
+                <p id="explorerEffectText" class="impact-text"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. COMPARE MODELS VIEW -->
+        <section class="view" id="view-compare" aria-labelledby="compareTitle">
+          <div class="view-header">
+            <div>
+              <h1 id="compareTitle" data-i18n="compare.title">Modellarni solishtirish</h1>
+              <p class="muted" data-i18n="compare.subtitle">2–3 ta model yoki parametr ssenariysini bitta grafikda taqqoslang, natijalar farqini va cheklovlarini ko‘ring.</p>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-soft btn-sm" id="addScenarioBtn" type="button" data-i18n="compare.addBtn">+ Ssenariy qo‘shish</button>
+              <button class="btn btn-outline btn-sm" id="resetCompareZoomBtn" type="button" data-i18n="graph.resetZoom">Masshtabni tiklash</button>
+            </div>
+          </div>
+
+          <div class="compare-scenarios-grid" id="compareScenariosGrid"></div>
+
+          <div class="card">
+            <div class="section-header-inline">
+              <h3 data-i18n="compare.chartTitle">Ustma-ust solishtirish grafigi</h3>
+              <div class="probe-control">
+                <label for="compareXMax" class="field-label-sm">x max</label>
+                <input type="number" id="compareXMax" class="num-input num-input-sm" value="20" min="1" step="1" />
+                <label for="compareProbeX" class="field-label-sm" data-i18n="compare.probeLabel">Tekshirish x:</label>
+                <input type="number" id="compareProbeX" class="num-input num-input-sm" value="10" step="1" />
+              </div>
+            </div>
+            <div class="chart-wrap chart-wrap-lg">
+              <canvas id="compareChart"></canvas>
+            </div>
+            <div class="disclaimer-note" data-i18n="disclaimer.prediction">
+              Matematik modellar soddalashtirilgan farazlarga tayanadi. Grafikdagi egri chiziqlar real dunyo kafolati emas, balki berilgan parametrlar asosidagi nazariy bashoratdir.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 data-i18n="compare.tableTitle">Natijalar va cheklovlar jadvali</h3>
+            <div class="table-scroll">
+              <table class="data-table" id="compareTable"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. ABOUT VIEW -->
+        <section class="view" id="view-about" aria-labelledby="aboutTitle">
+          <div class="view-header">
+            <div>
+              <h1 id="aboutTitle" data-i18n="about.title">Mathora haqida</h1>
+              <p class="muted" data-i18n="about.tagline">Real muammolardan matematik modellargacha.</p>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <div class="card">
+              <h3 data-i18n="about.whatTitle">Mathora nima?</h3>
+              <p data-i18n="about.whatBody">Mathora — bu oddiy formulalar kutubxonasi yoki oddiy grafik kalkulyator emas. U hayotiy muammolarni tabiiy tildan matematik tuzilmaga o‘giruvchi, mos modellarni taklif qiluvchi va ularni interaktiv tarzda sinab ko‘rish imkonini beruvchi ilmiy platforma.</p>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="about.aiTitle">Mahalliy demo va AI API integratsiyasi</h3>
+              <p data-i18n="about.aiBody">API kaliti sozlanmagan holatda Mathora to‘liq shaffof mahalliy demo rejimida ishlaydi. Agar o‘zingizning OpenAI yoki Gemini-mos API kalitingizni "AI / API" oynasida kiritsangiz, muammolar jonli til modeli orqali tahlil qilinadi. Kalit faqat sizning brauzeringizdagi localStorage xotirasida saqlanadi.</p>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="about.privacyTitle">Maxfiylik va mahalliy saqlash</h3>
+              <p data-i18n="about.privacyBody">Ro‘yxatdan o‘tish, elektron pochta yoki parol talab qilinmaydi. Barcha saqlangan modellar, til sozlamalari, mavzu va ixtiyoriy profil ma’lumotlari faqat qurilmangizda saqlanadi.</p>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="about.methodsTitle">Matematik usullar</h3>
+              <ul class="clean-list" id="aboutMethodsList"></ul>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Optional First-Visit Profile Modal -->
+  <div class="modal-overlay" id="profileModal" hidden aria-modal="true" role="dialog" aria-labelledby="profileModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-badge">Mathora</div>
+        <button class="icon-btn" id="closeProfileModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <h2 id="profileModalTitle" data-i18n="profile.modalTitle">Xush kelibsiz! (Ixtiyoriy)</h2>
+      <p class="muted" data-i18n="profile.modalSub">Tajribangizni moslashtirish uchun ismingiz va o‘qish/ish sohangizni kiritishingiz mumkin. Email yoki parol so‘ralmaydi.</p>
+
+      <label for="profileNameInput" class="field-label" data-i18n="profile.nameLabel">Ismingiz</label>
+      <input type="text" id="profileNameInput" class="text-input" data-i18n-placeholder="profile.namePlaceholder" placeholder="Masalan: Azizbek" />
+
+      <label for="profileFieldInput" class="field-label mt-sm" data-i18n="profile.fieldLabel">O‘qish yoki faoliyat sohasi</label>
+      <input type="text" id="profileFieldInput" class="text-input" data-i18n-placeholder="profile.fieldPlaceholder" placeholder="Masalan: Fizika, Iqtisodiyot, Muhandislik" />
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="skipProfileBtn" type="button" data-i18n="profile.skipBtn">O‘tkazib yuborish</button>
+        <button class="btn btn-primary" id="saveProfileBtn" type="button" data-i18n="profile.saveBtn">Saqlash va davom etish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Integration Settings Modal -->
+  <div class="modal-overlay" id="apiModal" hidden aria-modal="true" role="dialog" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="step-pill" data-i18n="api.pill">Ixtiyoriy integratsiya</span>
+        <button class="icon-btn" id="closeApiModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <h2 id="apiModalTitle" data-i18n="api.title">AI API sozlamalari</h2>
+      <p class="muted" data-i18n="api.desc">Mathora sukut bo‘yicha mahalliy matematik demo rejimida ishlaydi. Istasangiz, OpenAI-mos endpoint va API kalitni kiritib real AI tahlilini ulashingiz mumkin.</p>
+
+      <label for="apiEndpointInput" class="field-label" data-i18n="api.endpointLabel">API Endpoint URL</label>
+      <input type="url" id="apiEndpointInput" class="text-input mono" placeholder="https://api.openai.com/v1/chat/completions" />
+
+      <label for="apiModelInput" class="field-label mt-sm" data-i18n="api.modelLabel">Model nomi</label>
+      <input type="text" id="apiModelInput" class="text-input mono" placeholder="gpt-4o-mini" />
+
+      <label for="apiKeyInput" class="field-label mt-sm" data-i18n="api.keyLabel">API Kalit (faqat brauzerda saqlanadi)</label>
+      <input type="password" id="apiKeyInput" class="text-input mono" placeholder="sk-..." autocomplete="off" />
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="clearApiBtn" type="button" data-i18n="api.clearBtn">Mahalliy rejimga qaytish</button>
+        <button class="btn btn-primary" id="saveApiBtn" type="button" data-i18n="api.saveBtn">Sozlamalarni saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
